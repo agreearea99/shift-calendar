@@ -1284,5 +1284,49 @@
       renderCalendar();
     }());
   </script>
+  <script>
+    (function () {
+      "use strict";
+
+      const appBaseUrl = new URL("./", window.location.href);
+      const iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">' +
+        '<rect width="512" height="512" rx="112" fill="#121417"/>' +
+        '<rect x="96" y="96" width="320" height="320" rx="36" fill="#1b1f24" stroke="#38bdf8" stroke-width="16"/>' +
+        '<path d="M96 192h320" stroke="#38bdf8" stroke-width="16"/>' +
+        '<path d="M176 76v56M336 76v56" stroke="#f5f7fa" stroke-width="20" stroke-linecap="round"/>' +
+        '<text x="256" y="348" fill="#f5f7fa" font-family="sans-serif" font-size="168" font-weight="800" text-anchor="middle">5</text>' +
+        '<circle cx="156" cy="396" r="10" fill="#f87171"/><circle cx="196" cy="396" r="10" fill="#38bdf8"/>' +
+        '<circle cx="236" cy="396" r="10" fill="#fbbf24"/><circle cx="276" cy="396" r="10" fill="#c084fc"/>' +
+        '</svg>';
+      const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
+      const manifest = {
+        id: appBaseUrl.href,
+        name: "LG Display 5조 3교대 달력",
+        short_name: "5조3교대",
+        // Absolute URLs keep the app path valid when the manifest itself is blob-backed.
+        start_url: appBaseUrl.href,
+        scope: appBaseUrl.href,
+        display: "standalone",
+        background_color: "#121417",
+        theme_color: "#121417",
+        icons: [
+          { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+          { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+        ]
+      };
+      const manifestLink = document.createElement("link");
+      manifestLink.rel = "manifest";
+      manifestLink.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
+      document.head.appendChild(manifestLink);
+
+      const isLocalhost = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
+      if ((!window.isSecureContext || (window.location.protocol !== "https:" && !isLocalhost)) ||
+          !("serviceWorker" in navigator)) return;
+      // Service worker scripts must use a same-origin URL; Blob URLs are not accepted by browsers.
+      navigator.serviceWorker.register("./shift-calendar-sw.js", { scope: "./" }).catch(function (error) {
+        console.warn("PWA service worker registration failed:", error);
+      });
+    }());
+  </script>
 </body>
 </html>
