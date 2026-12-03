@@ -1,0 +1,1232 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121417">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LG Display 5조">
+  <title>LG Display 5조 3교대 달력.by JJT</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #121417;
+      --panel: #1b1f24;
+      --panel-soft: #22272e;
+      --line: #343a43;
+      --text: #f5f7fa;
+      --muted: #a4acb8;
+      --blue: #3182f6;
+      --purple: #a875ff;
+      --teal: #35c9bd;
+      --green: #55c98b;
+      --orange: #ff9a52;
+      --red: #ff7272;
+      --holiday: #ff5252;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { color: inherit; }
+
+    .app {
+      width: min(1120px, 100%);
+      margin: 0 auto;
+      padding: 28px 22px 48px;
+    }
+
+    header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    h1 { margin: 0; font-size: clamp(1.55rem, 3vw, 2rem); letter-spacing: -.04em; }
+    .subtitle { margin: 5px 0 0; color: var(--muted); font-size: .92rem; }
+    h2 { margin: 0 0 17px; font-size: 1.08rem; }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+    .field label { color: var(--muted); font-size: .84rem; font-weight: 650; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #14171b;
+      color: var(--text);
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px #3182f633;
+    }
+    .pattern-field { grid-column: 1 / -1; }
+    .help { margin: -1px 0 0; color: var(--muted); font-size: .78rem; }
+
+    .toolbar, .month-nav, .backup-actions, .status-actions {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .toolbar { flex-wrap: wrap; justify-content: flex-end; }
+    .button {
+      min-height: 42px;
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel-soft);
+      cursor: pointer;
+      transition: background .15s, border-color .15s, transform .15s;
+      white-space: nowrap;
+    }
+    .button:hover { background: #2b323b; border-color: #505966; }
+    .button:active { transform: translateY(1px); }
+    .button.primary { border-color: #3182f680; background: #1762c8; }
+    .button.primary:hover { background: #2475e5; }
+    .button.active { outline: 2px solid #fff; outline-offset: 1px; }
+
+    .calendar-panel { padding: 18px; }
+    .calendar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .calendar-top h2 { margin: 0; font-size: clamp(1.2rem, 3vw, 1.55rem); }
+    .month-nav { flex-shrink: 0; }
+    .month-nav .button { min-width: 44px; }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 11px;
+      margin-bottom: 17px;
+    }
+    .summary-card {
+      min-height: 86px;
+      padding: 13px 15px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #171a1f;
+    }
+    .summary-label { display: block; color: var(--muted); font-size: .8rem; }
+    .summary-value { display: block; margin-top: 3px; font-size: 1.35rem; font-weight: 750; }
+    .summary-card.morning .summary-value { color: #38bdf8; }
+    .summary-card.afternoon .summary-value { color: #fbbf24; }
+    .summary-card.night .summary-value { color: #c084fc; }
+    .summary-card.off .summary-value { color: #f87171; }
+    .summary-card.leave .summary-value { color: #ffd18e; }
+    .summary-card.special .summary-value { color: #ffb078; }
+    .summary-scope { margin: -7px 0 13px; color: var(--muted); font-size: .78rem; }
+
+    .team-picker { display: flex; flex-wrap: wrap; gap: 9px; }
+    .team-button { min-width: 62px; font-weight: 750; }
+    .team-button[aria-pressed="true"] { border-color: var(--blue); background: #193967; color: #b6d4ff; }
+    .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .detail-toggle { display: inline-flex; align-items: center; gap: 9px; color: var(--muted); font-size: .86rem; cursor: pointer; }
+    .detail-toggle input { width: 18px; height: 18px; accent-color: var(--blue); }
+    .shift-times { margin: 11px 0 0; color: #d3dae4; font-size: .9rem; font-weight: 650; }
+    .mapping-note { margin: 5px 0 0; color: var(--muted); font-size: .78rem; }
+
+    .calendar-scroll { overflow-x: auto; }
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      min-width: 600px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    .matrix-view { display: flex; min-width: 0; flex-direction: column; gap: 12px; }
+    .matrix-block { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #171a1f; }
+    .matrix-block-title { margin: 0; padding: 8px 11px; background: #20242a; color: var(--text); font-size: .86rem; }
+    .matrix-block-grid { display: grid; gap: 1px; background: var(--line); }
+    .matrix-row-label, .matrix-day-cell, .matrix-date-cell, .matrix-shift {
+      display: flex;
+      min-width: 0;
+      min-height: 32px;
+      align-items: center;
+      justify-content: center;
+      background: #171a1f;
+      text-align: center;
+    }
+    .matrix-row-label { background: #20242a; color: var(--muted); font-size: .62rem; font-weight: 750; }
+    .matrix-day-cell { color: var(--muted); font-size: .68rem; }
+    .matrix-day-cell.sunday, .matrix-day-cell.holiday, .matrix-date-cell.holiday { color: var(--holiday); }
+    .matrix-date-cell { position: relative; min-height: 36px; color: var(--text); font-size: .74rem; font-weight: 700; }
+    .matrix-date-cell.today { box-shadow: inset 0 0 0 2px var(--blue); }
+    .matrix-date-holiday { position: absolute; top: 0; right: 2px; color: var(--holiday); font-size: .43rem; line-height: 1; }
+    .matrix-shift {
+      position: relative;
+      padding: 3px 1px;
+      border: 0;
+      color: var(--text);
+      cursor: pointer;
+      font-size: .76rem;
+      font-weight: 750;
+    }
+    .matrix-shift.work { background: #252830; color: #f5f7fa; }
+    .matrix-shift.rest { background: #171a1f; color: #ff3b30; font-weight: 850; }
+    .matrix-shift.selected { outline: 2px solid var(--blue); outline-offset: -2px; z-index: 1; }
+    .matrix-shift.today { box-shadow: inset 0 0 0 1px var(--blue); }
+    .matrix-override-mark, .matrix-work-holiday-mark {
+      position: absolute;
+      top: 1px;
+      font-size: .43rem;
+      line-height: 1;
+    }
+    .matrix-override-mark { right: 2px; color: #ffd18e; }
+    .matrix-work-holiday-mark { left: 2px; color: #ff9b9b; }
+    .matrix-empty { background: #14171b; }
+    .weekday {
+      padding: 10px 5px;
+      background: #20242a;
+      color: var(--muted);
+      text-align: center;
+      font-size: .82rem;
+      font-weight: 700;
+    }
+    .weekday:first-child { color: #ff8a8a; }
+    .weekday:last-child { color: #83b4ff; }
+    .day-cell {
+      position: relative;
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: stretch;
+      min-height: 112px;
+      padding: 9px;
+      border: 0;
+      border-top: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      background: #171a1f;
+      text-align: left;
+      cursor: pointer;
+    }
+    .day-cell:nth-child(7n) { border-right: 0; }
+    .day-cell:hover { background: #22272e; }
+    .day-cell.empty { background: #14171b; cursor: default; }
+    .day-cell.today { box-shadow: inset 0 0 0 2px var(--blue); z-index: 1; }
+    .day-cell.selected { background: #202a39; }
+    .day-number { position: relative; z-index: 2; align-self: flex-start; font-size: .9rem; font-weight: 700; }
+    .day-cell:nth-child(7n + 7) .day-number { color: #8ebaff; }
+    .day-cell.sunday .day-number, .day-cell.holiday .day-number { color: var(--holiday); }
+    .day-shift-content {
+      display: flex;
+      position: absolute;
+      top: 50%;
+      left: 0;
+      min-width: 0;
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+      transform: translateY(-50%);
+      z-index: 1;
+    }
+    .day-shift-content .badge {
+      max-width: 100%;
+      min-height: 36px;
+      overflow: hidden;
+      padding: 6px 12px;
+      font-size: 1rem;
+      font-weight: 800;
+      text-overflow: ellipsis;
+    }
+    .day-shift-content .badge.detailed { padding-right: 8px; padding-left: 8px; }
+    .day-cell-footer {
+      display: flex;
+      flex: 0 0 auto;
+      position: relative;
+      width: 100%;
+      min-width: 0;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      margin-top: auto;
+      overflow: hidden;
+      z-index: 2;
+    }
+    .day-cell.dense-footer { min-height: 156px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      max-width: 100%;
+      min-height: 25px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: .76rem;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+    .badge.morning { background: #183966; color: #9dc5ff; }
+    .badge.afternoon { background: #604018; color: #ffd18e; }
+    .badge.night { background: #39265e; color: #d7baff; }
+    .day-shift-content .badge.morning { border: none; background: transparent; color: #38bdf8; }
+    .day-shift-content .badge.afternoon { border: none; background: transparent; color: #fbbf24; }
+    .day-shift-content .badge.night { border: none; background: transparent; color: #c084fc; }
+    .badge.off { border: 1px solid rgba(248, 113, 113, .5); background: rgba(220, 38, 38, .28); color: #fca5a5; }
+    .badge.leave { background: #604018; color: #ffd18e; }
+    .badge.half { background: #5a351d; color: #ffc092; }
+    .badge.overtime { background: #612c32; color: #ffabad; }
+    .holiday-name { max-width: 100%; overflow: hidden; color: #ff9b9b; font-size: .75rem; line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; }
+    .holiday-overtime-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 5px;
+      border-radius: 6px;
+      background: #5a2926;
+      color: #ffb2a1;
+      font-size: .61rem;
+      font-weight: 750;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+    .team-schedule { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 0 0 16px; }
+    .team-schedule-item { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 6px; padding: 9px; border: 1px solid var(--line); border-radius: 10px; background: #171a1f; }
+    .team-schedule-item.current { border-color: #3182f6aa; background: #17243a; }
+    .team-schedule-name { color: var(--muted); font-size: .82rem; font-weight: 750; }
+    .team-schedule-item .badge { padding: 2px 6px; font-size: .7rem; }
+    .cell-note {
+      width: 100%;
+      overflow: hidden;
+      color: #d3dae4;
+      font-size: .8rem;
+      line-height: 1.2;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .editor-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .editor-header h2 { margin: 0; }
+    .editor-date { color: var(--muted); font-size: .88rem; }
+    .status-actions { flex-wrap: wrap; margin-bottom: 15px; }
+    .status-actions .button { min-height: 40px; }
+    .status-group { display: flex; align-items: center; gap: 6px; padding: 4px 7px; border: 1px solid var(--line); border-radius: 11px; }
+    .status-group-label { color: var(--muted); font-size: .75rem; font-weight: 700; }
+    .holiday-overtime-note { display: block; margin: 0 0 12px; }
+    .holiday-overtime-note[hidden] { display: none; }
+    .editor-bottom { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 12px; }
+    .editor-bottom .field textarea { min-height: 76px; resize: vertical; }
+    .message { min-height: 1.4em; margin: 10px 0 0; color: var(--muted); font-size: .83rem; }
+    .message.error { color: #ff9292; }
+    .message.success { color: #82dbac; }
+    .footer-note { margin: 10px 2px 0; color: var(--muted); font-size: .78rem; }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 720px) {
+      .app { padding: 20px 13px 34px; }
+      header { flex-direction: column; gap: 14px; }
+      .toolbar { justify-content: flex-start; }
+      .settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .calendar-top { align-items: flex-start; flex-direction: column; }
+      .summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .team-schedule { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 480px) {
+      .panel { padding: 15px; border-radius: 13px; }
+      .settings-grid { grid-template-columns: 1fr; }
+      .pattern-field { grid-column: auto; }
+      .toolbar { width: 100%; }
+      .toolbar .button { flex: 1; }
+      .month-nav { width: 100%; }
+      .month-nav .button:first-child, .month-nav .button:last-child { flex: 1; }
+      .summary-card { min-height: 77px; padding: 11px; }
+      .summary-value { font-size: 1.2rem; }
+      .summary-label { font-size: .73rem; }
+      .settings-row { align-items: flex-start; flex-direction: column; }
+      .calendar-grid { min-width: 0; }
+      .day-cell { min-height: 96px; padding: 6px 4px; }
+      .day-cell.dense-footer { min-height: 136px; }
+      .day-number { font-size: .82rem; }
+      .day-shift-content .badge { min-height: 30px; padding: 4px 5px; font-size: .875rem; }
+      .day-shift-content .badge.detailed { padding-right: 3px; padding-left: 3px; font-size: .72rem; }
+      .holiday-name { font-size: .65rem; }
+      .matrix-block-title { padding: 7px 9px; font-size: .78rem; }
+      .matrix-row-label { font-size: .53rem; }
+      .matrix-day-cell { min-height: 28px; font-size: .58rem; }
+      .matrix-date-cell { min-height: 31px; font-size: .62rem; }
+      .matrix-shift { min-height: 29px; font-size: .65rem; }
+      .matrix-date-holiday, .matrix-override-mark, .matrix-work-holiday-mark { font-size: .38rem; }
+      .holiday-overtime-tag { padding: 1px 3px; font-size: .54rem; }
+      .cell-note { font-size: .6875rem; }
+      .team-schedule { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .editor-bottom { grid-template-columns: 1fr; }
+      .editor-bottom .button { width: 100%; }
+      .status-actions { gap: 7px; }
+      .status-actions .button { flex: 1 1 calc(50% - 7px); padding: 7px; }
+      .status-group { flex: 1 1 auto; }
+      .status-group .button { flex: 1 1 auto; }
+    }
+
+    @media (max-width: 360px) {
+      .day-cell { min-height: 88px; padding: 5px 2px; }
+      .day-cell.dense-footer { min-height: 132px; }
+      .day-shift-content .badge { min-height: 27px; padding: 3px 3px; font-size: .8125rem; }
+      .day-shift-content .badge.detailed { padding-right: 2px; padding-left: 2px; font-size: .66rem; }
+      .matrix-block-grid { gap: 1px; }
+      .matrix-row-label { font-size: .48rem; }
+      .matrix-day-cell { min-height: 25px; font-size: .53rem; }
+      .matrix-date-cell { min-height: 28px; font-size: .58rem; }
+      .matrix-shift { min-height: 26px; font-size: .6rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>LG Display 5조 3교대 달력.by JJT</h1>
+        <p class="subtitle">오전 07:00~15:00 | 오후 15:00~23:00 | 야간 23:00~07:00</p>
+      </div>
+      <div class="toolbar" aria-label="데이터 백업">
+        <button class="button" id="exportButton" type="button">JSON 내보내기</button>
+        <button class="button" id="importButton" type="button">JSON 불러오기</button>
+        <input class="visually-hidden" id="importFile" type="file" accept="application/json,.json">
+      </div>
+    </header>
+
+    <section class="panel" aria-labelledby="settingsTitle">
+      <h2 id="settingsTitle">내 근무조 선택</h2>
+      <div class="settings-row">
+        <div class="team-picker" role="group" aria-label="내 근무조">
+          <button class="button team-button" type="button" data-team="A" aria-pressed="true">A조</button>
+          <button class="button team-button" type="button" data-team="B" aria-pressed="false">B조</button>
+          <button class="button team-button" type="button" data-team="C" aria-pressed="false">C조</button>
+          <button class="button team-button" type="button" data-team="D" aria-pressed="false">D조</button>
+          <button class="button team-button" type="button" data-team="E" aria-pressed="false">E조</button>
+          <button class="button team-button" type="button" data-view="all" aria-pressed="false">전체</button>
+        </div>
+        <label class="detail-toggle" for="showShiftDay">
+          <input id="showShiftDay" type="checkbox">
+          근무 차수 표시 (예: 오전1, 야간2)
+        </label>
+      </div>
+      <p class="shift-times">교대 시간: 오전 07:00~15:00 | 오후 15:00~23:00 | 야간 23:00~07:00</p>
+      <p class="mapping-note">기준 인덱스 (2026-12-01): A조 15 | B조 19 | C조 11 | D조 3 | E조 7</p>
+      <p class="message" id="settingsMessage" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel calendar-panel" aria-label="근무 달력">
+      <div class="calendar-top">
+        <h2 id="monthTitle"></h2>
+        <div class="month-nav">
+          <button class="button" id="previousMonth" type="button" aria-label="이전 달">‹ 이전달</button>
+          <button class="button primary" id="todayButton" type="button">오늘로 이동</button>
+          <button class="button" id="nextMonth" type="button" aria-label="다음 달">다음달 ›</button>
+        </div>
+      </div>
+      <div class="summary" aria-label="이번 달 근무 요약">
+        <div class="summary-card morning"><span class="summary-label">오전</span><strong class="summary-value" id="morningCount">0일</strong></div>
+        <div class="summary-card afternoon"><span class="summary-label">오후</span><strong class="summary-value" id="afternoonCount">0일</strong></div>
+        <div class="summary-card night"><span class="summary-label">야간</span><strong class="summary-value" id="nightCount">0일</strong></div>
+        <div class="summary-card off"><span class="summary-label">휴무</span><strong class="summary-value" id="offCount">0일</strong></div>
+        <div class="summary-card leave"><span class="summary-label">연차 일수</span><strong class="summary-value" id="leaveCount">0일</strong></div>
+        <div class="summary-card special"><span class="summary-label">특근 일수</span><strong class="summary-value" id="overtimeCount">0일</strong></div>
+      </div>
+      <p class="summary-scope" id="summaryScope">집계 기준: A조</p>
+      <div class="calendar-scroll">
+        <div class="calendar-grid" id="calendar" role="grid" aria-label="월별 달력"></div>
+      </div>
+      <p class="footer-note">표시 기간: 2025년 1월 ~ 2030년 12월 · 일요일과 법정 공휴일은 빨간색으로 표시됩니다.</p>
+    </section>
+
+    <section class="panel" id="dateEditor" aria-labelledby="editorTitle">
+      <div class="editor-header">
+        <h2 id="editorTitle">날짜별 기록</h2>
+        <span class="editor-date" id="selectedDateLabel">달력에서 날짜를 선택하세요.</span>
+      </div>
+      <span class="holiday-overtime-tag holiday-overtime-note" id="holidayOvertimeNote" hidden></span>
+      <div class="team-schedule" id="teamSchedule" aria-label="선택 날짜의 조별 근무 현황"></div>
+      <div class="status-actions" aria-label="근무 상태 선택">
+        <button class="button" type="button" data-status="default">기본 근무 유지</button>
+        <div class="status-group" aria-label="연차와 반차">
+          <span class="status-group-label">휴가</span>
+          <button class="button" type="button" data-status="leave">연차</button>
+          <button class="button" type="button" data-status="half">반차</button>
+        </div>
+        <div class="status-group" aria-label="특근 지정">
+          <span class="status-group-label">추가 근무</span>
+          <button class="button" type="button" data-status="overtime">특근</button>
+        </div>
+      </div>
+      <div class="editor-bottom">
+        <div class="field">
+          <label for="memo">메모</label>
+          <textarea id="memo" placeholder="해당 날짜의 메모를 입력하세요." disabled></textarea>
+        </div>
+        <button class="button primary" id="saveRecord" type="button" disabled>기록 저장</button>
+      </div>
+      <p class="message" id="recordMessage" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "shiftCalendarData";
+      const MIN_YEAR = 2025;
+      const MAX_YEAR = 2030;
+      const REFERENCE_DATE = "2026-12-01";
+      const TEAMS = ["A", "B", "C", "D", "E"];
+      const BASE_TEAM_INDEX = { A: 15, B: 19, C: 11, D: 3, E: 7 };
+      const SHIFT_PATTERN = [
+        "1", "1", "1", "1", "휴", "휴",
+        "2", "2", "2", "2", "휴", "휴", "휴",
+        "3", "3", "3", "3", "휴", "휴", "휴"
+      ];
+      const HOLIDAY_ENTRIES = [
+        ["2025-01-01", "신정"],
+        ["2025-01-28", "설날 연휴"], ["2025-01-29", "설날"], ["2025-01-30", "설날 연휴"],
+        ["2025-03-01", "삼일절"], ["2025-03-03", "삼일절 대체공휴일"],
+        ["2025-05-01", "근로자의날"],
+        ["2025-05-05", "어린이날·부처님오신날"], ["2025-05-06", "대체공휴일"],
+        ["2025-06-06", "현충일"], ["2025-08-15", "광복절"],
+        ["2025-10-03", "개천절"],
+        ["2025-10-06", "추석 연휴"], ["2025-10-07", "추석"], ["2025-10-08", "추석 연휴"],
+        ["2025-10-09", "한글날"], ["2025-12-25", "성탄절"],
+
+        ["2026-01-01", "신정"],
+        ["2026-02-16", "설날 연휴"], ["2026-02-17", "설날"], ["2026-02-18", "설날 연휴"],
+        ["2026-03-01", "삼일절"], ["2026-03-02", "삼일절 대체공휴일"],
+        ["2026-05-01", "노동절"], ["2026-05-05", "어린이날"],
+        ["2026-05-24", "부처님오신날"], ["2026-05-25", "부처님오신날 대체공휴일"],
+        ["2026-06-03", "지방선거일"], ["2026-06-06", "현충일"], ["2026-07-17", "제헌절"],
+        ["2026-08-15", "광복절"], ["2026-08-17", "광복절 대체공휴일"],
+        ["2026-09-24", "추석 연휴"], ["2026-09-25", "추석"], ["2026-09-26", "추석 연휴"],
+        ["2026-09-28", "추석 대체공휴일"], ["2026-10-03", "개천절"], ["2026-10-05", "개천절 대체공휴일"],
+        ["2026-10-09", "한글날"], ["2026-12-25", "성탄절"],
+
+        ["2027-01-01", "신정"],
+        ["2027-02-06", "설날 연휴"], ["2027-02-07", "설날"], ["2027-02-08", "설날 연휴"],
+        ["2027-02-09", "설날 대체공휴일"], ["2027-03-01", "삼일절"],
+        ["2027-05-01", "노동절"], ["2027-05-03", "노동절 대체공휴일"], ["2027-05-05", "어린이날"],
+        ["2027-05-13", "부처님오신날"], ["2027-06-06", "현충일"],
+        ["2027-07-17", "제헌절"], ["2027-07-19", "제헌절 대체공휴일"],
+        ["2027-08-15", "광복절"], ["2027-08-16", "광복절 대체공휴일"],
+        ["2027-09-14", "추석 연휴"], ["2027-09-15", "추석"], ["2027-09-16", "추석 연휴"],
+        ["2027-10-03", "개천절"], ["2027-10-04", "개천절 대체공휴일"],
+        ["2027-10-09", "한글날"], ["2027-10-11", "한글날 대체공휴일"],
+        ["2027-12-25", "성탄절"], ["2027-12-27", "성탄절 대체공휴일"],
+
+        ["2028-01-01", "신정"],
+        ["2028-01-26", "설날 연휴"], ["2028-01-27", "설날"], ["2028-01-28", "설날 연휴"],
+        ["2028-03-01", "삼일절"], ["2028-05-01", "노동절"], ["2028-05-02", "부처님오신날"],
+        ["2028-05-05", "어린이날"], ["2028-06-06", "현충일"], ["2028-07-17", "제헌절"],
+        ["2028-08-15", "광복절"], ["2028-10-02", "추석 연휴"],
+        ["2028-10-03", "개천절·추석"], ["2028-10-04", "추석 연휴"],
+        ["2028-10-05", "추석 대체공휴일"], ["2028-10-09", "한글날"], ["2028-12-25", "성탄절"],
+
+        ["2029-01-01", "신정"],
+        ["2029-02-12", "설날 연휴"], ["2029-02-13", "설날"], ["2029-02-14", "설날 연휴"],
+        ["2029-03-01", "삼일절"], ["2029-05-01", "노동절"],
+        ["2029-05-05", "어린이날"], ["2029-05-07", "어린이날 대체공휴일"],
+        ["2029-05-20", "부처님오신날"], ["2029-05-21", "부처님오신날 대체공휴일"],
+        ["2029-06-06", "현충일"], ["2029-07-17", "제헌절"], ["2029-08-15", "광복절"],
+        ["2029-09-21", "추석 연휴"], ["2029-09-22", "추석"], ["2029-09-23", "추석 연휴"],
+        ["2029-09-24", "추석 대체공휴일"], ["2029-10-03", "개천절"],
+        ["2029-10-09", "한글날"], ["2029-12-25", "성탄절"],
+
+        ["2030-01-01", "신정"],
+        ["2030-02-02", "설날 연휴"], ["2030-02-03", "설날"], ["2030-02-04", "설날 연휴"],
+        ["2030-02-05", "설날 대체공휴일"], ["2030-03-01", "삼일절"], ["2030-05-01", "노동절"],
+        ["2030-05-05", "어린이날"], ["2030-05-06", "어린이날 대체공휴일"],
+        ["2030-05-09", "부처님오신날"], ["2030-06-06", "현충일"], ["2030-07-17", "제헌절"],
+        ["2030-08-15", "광복절"],
+        ["2030-09-11", "추석 연휴"], ["2030-09-12", "추석"], ["2030-09-13", "추석 연휴"],
+        ["2030-10-03", "개천절"], ["2030-10-09", "한글날"], ["2030-12-25", "성탄절"]
+      ];
+      const HOLIDAYS = {};
+      HOLIDAY_ENTRIES.forEach(function (entry) { HOLIDAYS[entry[0]] = entry[1]; });
+      const STATUS_LABELS = {
+        default: "기본 근무 유지",
+        leave: "연차",
+        half: "반차",
+        overtime: "특근"
+      };
+      const elements = {
+        showShiftDay: document.getElementById("showShiftDay"),
+        settingsMessage: document.getElementById("settingsMessage"),
+        monthTitle: document.getElementById("monthTitle"),
+        calendar: document.getElementById("calendar"),
+        morningCount: document.getElementById("morningCount"),
+        afternoonCount: document.getElementById("afternoonCount"),
+        nightCount: document.getElementById("nightCount"),
+        offCount: document.getElementById("offCount"),
+        leaveCount: document.getElementById("leaveCount"),
+        overtimeCount: document.getElementById("overtimeCount"),
+        summaryScope: document.getElementById("summaryScope"),
+        teamSchedule: document.getElementById("teamSchedule"),
+        selectedDateLabel: document.getElementById("selectedDateLabel"),
+        holidayOvertimeNote: document.getElementById("holidayOvertimeNote"),
+        memo: document.getElementById("memo"),
+        saveRecord: document.getElementById("saveRecord"),
+        recordMessage: document.getElementById("recordMessage"),
+        importFile: document.getElementById("importFile")
+      };
+
+      const today = new Date();
+      const todayKey = formatDate(today.getFullYear(), today.getMonth() + 1, today.getDate());
+      const defaultMonth = today.getFullYear() >= MIN_YEAR && today.getFullYear() <= MAX_YEAR
+        ? new Date(today.getFullYear(), today.getMonth(), 1)
+        : new Date(2026, 11, 1);
+      const state = {
+        settings: { team: "A", showShiftDay: false, viewAll: false },
+        records: {},
+        viewMonth: defaultMonth,
+        selectedDate: null,
+        selectedStatus: "default"
+      };
+
+      function formatDate(year, month, day) {
+        return String(year).padStart(4, "0") + "-" +
+          String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+      }
+
+      function parseDateKey(value) {
+        if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+        const parts = value.split("-").map(Number);
+        const date = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+        if (date.getUTCFullYear() !== parts[0] || date.getUTCMonth() !== parts[1] - 1 || date.getUTCDate() !== parts[2]) return null;
+        return date;
+      }
+
+      function showMessage(element, message, type) {
+        element.textContent = message;
+        element.className = "message" + (type ? " " + type : "");
+      }
+
+      function normalizeRecords(records) {
+        if (!records || typeof records !== "object" || Array.isArray(records)) return null;
+        const cleaned = {};
+        for (const key of Object.keys(records)) {
+          const record = records[key];
+          if (!parseDateKey(key) || !record || typeof record !== "object" || Array.isArray(record)) return null;
+          if (!["default", "leave", "half", "overtime"].includes(record.status)) return null;
+          if (record.memo !== undefined && typeof record.memo !== "string") return null;
+          if (record.memo || record.status !== "default") {
+            cleaned[key] = { status: record.status, memo: record.memo || "" };
+          }
+        }
+        return cleaned;
+      }
+
+      function normalizeBackupData(data) {
+        if (!data || ![1, 2, 3].includes(data.version)) return null;
+        const records = normalizeRecords(data.records);
+        if (!records) return null;
+        if (data.version === 3) {
+          if (!data.settings || !TEAMS.includes(data.settings.team) ||
+              typeof data.settings.showShiftDay !== "boolean" || typeof data.settings.viewAll !== "boolean") return null;
+          return {
+            settings: {
+              team: data.settings.team,
+              showShiftDay: data.settings.showShiftDay,
+              viewAll: data.settings.viewAll
+            },
+            records: records
+          };
+        }
+        if (data.version === 2) {
+          if (!data.settings || !TEAMS.includes(data.settings.team) || typeof data.settings.showShiftDay !== "boolean") return null;
+          return {
+            settings: { team: data.settings.team, showShiftDay: data.settings.showShiftDay, viewAll: false },
+            records: records
+          };
+        }
+        const oldSettings = data.settings;
+        const validOldSettings = oldSettings && ["4-3", "4-2", "custom"].includes(oldSettings.shiftType) &&
+          parseDateKey(oldSettings.anchorDate) &&
+          Number.isInteger(Number(oldSettings.team)) && Number(oldSettings.team) >= 1 && Number(oldSettings.team) <= 4 &&
+          typeof oldSettings.pattern === "string" && /^(주|야|비|휴)(,(주|야|비|휴))*$/.test(oldSettings.pattern);
+        if (!validOldSettings) return null;
+        return {
+          settings: { team: TEAMS[Number(oldSettings.team) - 1], showShiftDay: false, viewAll: false },
+          records: records
+        };
+      }
+
+      function persistedData() {
+        return {
+          version: 3,
+          settings: state.settings,
+          records: state.records
+        };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(persistedData()));
+          showMessage(elements.settingsMessage, "설정과 기록이 자동 저장되었습니다.", "success");
+          return true;
+        } catch (error) {
+          showMessage(elements.settingsMessage, "저장하지 못했습니다. 브라우저 저장 공간 또는 권한을 확인하세요.", "error");
+          return false;
+        }
+      }
+
+      function loadState() {
+        try {
+          const stored = localStorage.getItem(STORAGE_KEY);
+          if (!stored) return;
+          const data = JSON.parse(stored);
+          const normalized = normalizeBackupData(data);
+          if (!normalized) {
+            showMessage(elements.settingsMessage, "저장된 설정 형식이 올바르지 않아 기본 설정을 사용합니다.", "error");
+            return;
+          }
+          state.settings = normalized.settings;
+          state.records = normalized.records;
+          if (data.version !== 3) saveState();
+        } catch (error) {
+          showMessage(elements.settingsMessage, "저장된 데이터를 읽지 못했습니다. 기본 설정을 사용합니다.", "error");
+        }
+      }
+
+      function syncSettingsForm() {
+        elements.showShiftDay.checked = state.settings.showShiftDay;
+        document.querySelectorAll("[data-team]").forEach(function (button) {
+          const active = !state.settings.viewAll && button.dataset.team === state.settings.team;
+          button.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        document.querySelectorAll("[data-view]").forEach(function (button) {
+          button.setAttribute("aria-pressed", state.settings.viewAll ? "true" : "false");
+        });
+      }
+
+      function getShiftForDate(team, dateKey) {
+        const selected = parseDateKey(dateKey);
+        const reference = parseDateKey(REFERENCE_DATE);
+        if (!selected || !reference || !Object.prototype.hasOwnProperty.call(BASE_TEAM_INDEX, team)) return "";
+        const elapsedDays = Math.floor((selected.getTime() - reference.getTime()) / 86400000);
+        const index = ((BASE_TEAM_INDEX[team] + elapsedDays) % SHIFT_PATTERN.length + SHIFT_PATTERN.length) % SHIFT_PATTERN.length;
+        return SHIFT_PATTERN[index];
+      }
+
+      function shiftGroup(shift) {
+        if (shift === "1") return "오전";
+        if (shift === "2") return "오후";
+        if (shift === "3") return "야간";
+        return "휴무";
+      }
+
+      function shiftClass(shift) {
+        return { 오전: "morning", 오후: "afternoon", 야간: "night", 휴무: "off" }[shiftGroup(shift)];
+      }
+
+      function shiftLabel(shift) {
+        if (shift === "휴") return "휴무";
+        const group = shiftGroup(shift);
+        return state.settings.showShiftDay ? group + shift : group;
+      }
+
+      function getVisibleRecord(dateKey) {
+        return state.records[dateKey] || { status: "default", memo: "" };
+      }
+
+      function getTeamRecord(team, dateKey) {
+        return team === state.settings.team ? getVisibleRecord(dateKey) : { status: "default", memo: "" };
+      }
+
+      function isHolidayOvertime(team, dateKey) {
+        const record = getTeamRecord(team, dateKey);
+        const shift = getShiftForDate(team, dateKey);
+        return Boolean(HOLIDAYS[dateKey] && shiftGroup(shift) !== "휴무" && record.status !== "leave");
+      }
+
+      function appendHolidayOvertimeTag(parent) {
+        const tag = document.createElement("span");
+        tag.className = "holiday-overtime-tag";
+        tag.textContent = "특근(공휴)";
+        parent.appendChild(tag);
+      }
+
+      function appendBadge(parent, label, badgeClass, fullLabel) {
+        const badge = document.createElement("span");
+        badge.className = "badge " + badgeClass;
+        badge.textContent = label;
+        if (fullLabel) badge.title = fullLabel;
+        parent.appendChild(badge);
+      }
+
+      function createDayCell(dateKey, day) {
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "day-cell";
+        cell.setAttribute("role", "gridcell");
+        const parsedDate = parseDateKey(dateKey);
+        const holiday = HOLIDAYS[dateKey];
+        const shift = getShiftForDate(state.settings.team, dateKey);
+        cell.setAttribute("aria-label", dateKey + " " + (holiday ? holiday + " " : "") + shiftLabel(shift));
+        if (parsedDate && parsedDate.getUTCDay() === 0) cell.classList.add("sunday");
+        if (holiday) cell.classList.add("holiday");
+        if (dateKey === todayKey) cell.classList.add("today");
+        if (dateKey === state.selectedDate) cell.classList.add("selected");
+
+        const number = document.createElement("span");
+        number.className = "day-number";
+        number.textContent = String(day);
+        cell.appendChild(number);
+
+        const shiftContent = document.createElement("div");
+        shiftContent.className = "day-shift-content";
+        const record = getVisibleRecord(dateKey);
+        if (record.status === "leave") {
+          appendBadge(shiftContent, "연차", "leave");
+        } else if (record.status === "half") {
+          appendBadge(shiftContent, "반차", "half");
+        } else if (record.status === "overtime") {
+          appendBadge(shiftContent, "특근", "overtime");
+        } else {
+          const badgeClass = shiftClass(shift) + (state.settings.showShiftDay ? " detailed" : "");
+          appendBadge(shiftContent, shiftLabel(shift), badgeClass, shift);
+        }
+        cell.appendChild(shiftContent);
+
+        const footer = document.createElement("div");
+        footer.className = "day-cell-footer";
+        if (isHolidayOvertime(state.settings.team, dateKey)) appendHolidayOvertimeTag(footer);
+        if (holiday) {
+          const holidayName = document.createElement("span");
+          holidayName.className = "holiday-name";
+          holidayName.textContent = holiday;
+          footer.appendChild(holidayName);
+        }
+
+        if (record.memo) {
+          const note = document.createElement("span");
+          note.className = "cell-note";
+          note.textContent = record.memo;
+          footer.appendChild(note);
+        }
+        if (footer.childElementCount > 0) cell.appendChild(footer);
+        if (footer.childElementCount > 2) cell.classList.add("dense-footer");
+
+        cell.addEventListener("click", function () { selectDate(dateKey); });
+        return cell;
+      }
+
+      function renderStandardCalendar(year, month, daysInMonth) {
+        elements.calendar.className = "calendar-grid";
+        elements.calendar.setAttribute("role", "grid");
+        elements.calendar.setAttribute("aria-label", "월별 달력");
+        elements.calendar.replaceChildren();
+        ["일", "월", "화", "수", "목", "금", "토"].forEach(function (weekday) {
+          const heading = document.createElement("div");
+          heading.className = "weekday";
+          heading.setAttribute("role", "columnheader");
+          heading.textContent = weekday;
+          elements.calendar.appendChild(heading);
+        });
+
+        const firstWeekday = new Date(year, month, 1).getDay();
+        for (let i = 0; i < firstWeekday; i += 1) {
+          const empty = document.createElement("div");
+          empty.className = "day-cell empty";
+          empty.setAttribute("aria-hidden", "true");
+          elements.calendar.appendChild(empty);
+        }
+        for (let day = 1; day <= daysInMonth; day += 1) {
+          elements.calendar.appendChild(createDayCell(formatDate(year, month + 1, day), day));
+        }
+        const trailingCells = (7 - ((firstWeekday + daysInMonth) % 7)) % 7;
+        for (let i = 0; i < trailingCells; i += 1) {
+          const empty = document.createElement("div");
+          empty.className = "day-cell empty";
+          empty.setAttribute("aria-hidden", "true");
+          elements.calendar.appendChild(empty);
+        }
+      }
+
+      function renderMatrixCalendar(year, month, daysInMonth) {
+        elements.calendar.className = "matrix-view";
+        elements.calendar.setAttribute("role", "table");
+        elements.calendar.setAttribute("aria-label", "전체 조 3단 매트릭스 달력");
+        elements.calendar.replaceChildren();
+        const ranges = [[1, 10], [11, 20], [21, 31]];
+        const weekdays = ["일", "월", "화", "수", "목", "금", "토"];
+
+        ranges.forEach(function (range) {
+          const start = range[0];
+          const end = range[1];
+          const block = document.createElement("section");
+          block.className = "matrix-block";
+          block.setAttribute("aria-label", start + "일부터 " + end + "일까지");
+          const title = document.createElement("h3");
+          title.className = "matrix-block-title";
+          title.textContent = start + "~" + end + "일";
+          block.appendChild(title);
+
+          const grid = document.createElement("div");
+          grid.className = "matrix-block-grid";
+          grid.setAttribute("role", "rowgroup");
+          const columnCount = end - start + 1;
+          grid.style.gridTemplateColumns = "34px repeat(" + columnCount + ", minmax(0, 1fr))";
+
+          function addRowLabel(label) {
+            const cell = document.createElement("div");
+            cell.className = "matrix-row-label";
+            cell.setAttribute("role", "rowheader");
+            cell.textContent = label;
+            grid.appendChild(cell);
+          }
+
+          function dateForDay(day) {
+            return formatDate(year, month + 1, day);
+          }
+
+          addRowLabel("DAY");
+          for (let day = start; day <= end; day += 1) {
+            const cell = document.createElement("div");
+            cell.className = "matrix-day-cell";
+            if (day > daysInMonth) {
+              cell.classList.add("matrix-empty");
+            } else {
+              const date = parseDateKey(dateForDay(day));
+              const holiday = HOLIDAYS[dateForDay(day)];
+              cell.textContent = weekdays[date.getUTCDay()];
+              if (date.getUTCDay() === 0) cell.classList.add("sunday");
+              if (holiday) {
+                cell.classList.add("holiday");
+                cell.title = holiday;
+              }
+            }
+            grid.appendChild(cell);
+          }
+
+          addRowLabel("DATE");
+          for (let day = start; day <= end; day += 1) {
+            const cell = document.createElement("div");
+            cell.className = "matrix-date-cell";
+            if (day > daysInMonth) {
+              cell.classList.add("matrix-empty");
+            } else {
+              const dateKey = dateForDay(day);
+              const date = parseDateKey(dateKey);
+              const holiday = HOLIDAYS[dateKey];
+              cell.textContent = String(day);
+              if (date.getUTCDay() === 0 || holiday) cell.classList.add("holiday");
+              if (dateKey === todayKey) cell.classList.add("today");
+              if (holiday) {
+                cell.title = holiday;
+                const marker = document.createElement("span");
+                marker.className = "matrix-date-holiday";
+                marker.textContent = "공";
+                cell.appendChild(marker);
+              }
+            }
+            grid.appendChild(cell);
+          }
+
+          TEAMS.forEach(function (team) {
+            addRowLabel(team);
+            for (let day = start; day <= end; day += 1) {
+              if (day > daysInMonth) {
+                const empty = document.createElement("div");
+                empty.className = "matrix-shift matrix-empty";
+                grid.appendChild(empty);
+                continue;
+              }
+
+              const dateKey = dateForDay(day);
+              const shift = getShiftForDate(team, dateKey);
+              const record = getTeamRecord(team, dateKey);
+              const holidayOvertime = isHolidayOvertime(team, dateKey);
+              const cell = document.createElement("button");
+              cell.type = "button";
+              cell.className = "matrix-shift " + (shift === "휴" ? "rest" : "work");
+              cell.setAttribute("role", "cell");
+              cell.dataset.date = dateKey;
+              cell.dataset.team = team;
+              cell.dataset.shift = shift;
+              cell.textContent = shift;
+              cell.setAttribute("aria-label", team + "조 " + dateKey + " " + shift +
+                (holidayOvertime ? " 특근(공휴)" : "") +
+                (HOLIDAYS[dateKey] ? " " + HOLIDAYS[dateKey] : ""));
+              cell.title = team + "조 · " + dateKey + " · " + shift +
+                (record.status !== "default" ? " · " + STATUS_LABELS[record.status] : "") +
+                (holidayOvertime ? " · 특근(공휴)" : "") +
+                (HOLIDAYS[dateKey] ? " · " + HOLIDAYS[dateKey] : "");
+              if (dateKey === state.selectedDate) cell.classList.add("selected");
+              if (dateKey === todayKey) cell.classList.add("today");
+              if (team === state.settings.team && record.status !== "default") {
+                const mark = document.createElement("span");
+                mark.className = "matrix-override-mark";
+                mark.textContent = { leave: "연", half: "반", overtime: "특" }[record.status];
+                cell.appendChild(mark);
+              }
+              if (holidayOvertime) {
+                const mark = document.createElement("span");
+                mark.className = "matrix-work-holiday-mark";
+                mark.textContent = "공";
+                cell.appendChild(mark);
+              }
+              cell.addEventListener("click", function () { selectDate(dateKey); });
+              grid.appendChild(cell);
+            }
+          });
+          block.appendChild(grid);
+          elements.calendar.appendChild(block);
+        });
+      }
+
+      function renderCalendar() {
+        const year = state.viewMonth.getFullYear();
+        const month = state.viewMonth.getMonth();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        elements.monthTitle.textContent = year + "년 " + (month + 1) + "월";
+        if (state.settings.viewAll) renderMatrixCalendar(year, month, daysInMonth);
+        else renderStandardCalendar(year, month, daysInMonth);
+
+        let morningCount = 0;
+        let afternoonCount = 0;
+        let nightCount = 0;
+        let offCount = 0;
+        let leaveCount = 0;
+        let overtimeCount = 0;
+        for (let day = 1; day <= daysInMonth; day += 1) {
+          const dateKey = formatDate(year, month + 1, day);
+          const record = getVisibleRecord(dateKey);
+          const shift = getShiftForDate(state.settings.team, dateKey);
+          const holidayOvertime = isHolidayOvertime(state.settings.team, dateKey);
+          if (record.status === "leave") leaveCount += 1;
+          else if (record.status === "half") leaveCount += 0.5;
+          if (record.status === "overtime" || holidayOvertime) overtimeCount += 1;
+          if (record.status === "default") {
+            const group = shiftGroup(shift);
+            if (group === "오전") morningCount += 1;
+            else if (group === "오후") afternoonCount += 1;
+            else if (group === "야간") nightCount += 1;
+            else offCount += 1;
+          }
+        }
+
+        elements.morningCount.textContent = morningCount + "일";
+        elements.afternoonCount.textContent = afternoonCount + "일";
+        elements.nightCount.textContent = nightCount + "일";
+        elements.offCount.textContent = offCount + "일";
+        elements.leaveCount.textContent = leaveCount + "일";
+        elements.overtimeCount.textContent = overtimeCount + "일";
+        elements.summaryScope.textContent = "집계 기준: " + state.settings.team + "조" +
+          (state.settings.viewAll ? " (전체 달력 보기)" : "");
+        updateStatusButtons();
+        renderTeamSchedule();
+      }
+
+      function renderTeamSchedule() {
+        elements.teamSchedule.replaceChildren();
+        if (!state.selectedDate) {
+          elements.holidayOvertimeNote.hidden = true;
+          return;
+        }
+        TEAMS.forEach(function (team) {
+          const item = document.createElement("div");
+          item.className = "team-schedule-item" + (team === state.settings.team ? " current" : "");
+          const name = document.createElement("span");
+          name.className = "team-schedule-name";
+          name.textContent = team + "조";
+          item.appendChild(name);
+          const shift = getShiftForDate(team, state.selectedDate);
+          const record = getTeamRecord(team, state.selectedDate);
+          if (record.status === "default") appendBadge(item, shiftLabel(shift), shiftClass(shift), shift);
+          else appendBadge(item, STATUS_LABELS[record.status], record.status);
+          if (isHolidayOvertime(team, state.selectedDate)) appendHolidayOvertimeTag(item);
+          elements.teamSchedule.appendChild(item);
+        });
+        const selectedShift = getShiftForDate(state.settings.team, state.selectedDate);
+        const holidayOvertime = isHolidayOvertime(state.settings.team, state.selectedDate);
+        elements.holidayOvertimeNote.hidden = !holidayOvertime;
+        if (holidayOvertime) {
+          elements.holidayOvertimeNote.textContent =
+            "특근(공휴) · " + state.settings.team + "조 " + shiftLabel(selectedShift);
+        }
+      }
+
+      function updateStatusButtons() {
+        document.querySelectorAll("[data-status]").forEach(function (button) {
+          const active = button.dataset.status === state.selectedStatus;
+          button.classList.toggle("active", active);
+          button.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+      }
+
+      function selectDate(dateKey) {
+        state.selectedDate = dateKey;
+        const record = getVisibleRecord(dateKey);
+        state.selectedStatus = record.status;
+        elements.selectedDateLabel.textContent = dateKey.replace(/-/g, ". ") + (HOLIDAYS[dateKey] ? " · " + HOLIDAYS[dateKey] : "");
+        elements.memo.disabled = false;
+        elements.memo.value = record.memo;
+        elements.saveRecord.disabled = false;
+        showMessage(elements.recordMessage, "", "");
+        renderCalendar();
+      }
+
+      function saveSelectedRecord() {
+        if (!state.selectedDate) return;
+        const memo = elements.memo.value.trim();
+        if (state.selectedStatus === "default" && !memo) delete state.records[state.selectedDate];
+        else state.records[state.selectedDate] = { status: state.selectedStatus, memo: memo };
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(persistedData()));
+          renderCalendar();
+          showMessage(elements.recordMessage, "날짜별 기록이 자동 저장되었습니다.", "success");
+        } catch (error) {
+          showMessage(elements.recordMessage, "기록을 저장하지 못했습니다. 브라우저 저장 공간 또는 권한을 확인하세요.", "error");
+        }
+      }
+
+      function moveMonth(amount) {
+        const next = new Date(state.viewMonth.getFullYear(), state.viewMonth.getMonth() + amount, 1);
+        if (next.getFullYear() < MIN_YEAR || next.getFullYear() > MAX_YEAR) return;
+        state.viewMonth = next;
+        renderCalendar();
+      }
+
+      function exportData() {
+        const data = JSON.stringify(persistedData(), null, 2);
+        const blob = new Blob([data], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "shift-calendar-backup-" + todayKey + ".json";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        showMessage(elements.settingsMessage, "설정과 날짜 기록을 JSON 파일로 내보냈습니다.", "success");
+      }
+
+      function importData(file) {
+        const reader = new FileReader();
+        reader.onload = function () {
+          try {
+            const data = JSON.parse(String(reader.result));
+            const normalized = normalizeBackupData(data);
+            if (!normalized) {
+              throw new Error("백업의 버전 또는 근무 설정이 올바르지 않습니다.");
+            }
+            state.settings = normalized.settings;
+            state.records = normalized.records;
+            syncSettingsForm();
+            if (!saveState()) throw new Error("불러온 데이터를 브라우저에 저장하지 못했습니다.");
+            renderCalendar();
+            if (state.selectedDate) selectDate(state.selectedDate);
+            showMessage(elements.settingsMessage, "백업 데이터를 불러왔습니다.", "success");
+          } catch (error) {
+            showMessage(elements.settingsMessage, error.message || "JSON 파일을 읽지 못했습니다.", "error");
+          } finally {
+            elements.importFile.value = "";
+          }
+        };
+        reader.onerror = function () {
+          showMessage(elements.settingsMessage, "파일을 읽지 못했습니다.", "error");
+          elements.importFile.value = "";
+        };
+        reader.readAsText(file);
+      }
+
+      document.querySelectorAll("[data-team]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          state.settings.team = button.dataset.team;
+          state.settings.viewAll = false;
+          syncSettingsForm();
+          saveState();
+          renderCalendar();
+        });
+      });
+      document.querySelectorAll("[data-view]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          state.settings.viewAll = true;
+          syncSettingsForm();
+          saveState();
+          renderCalendar();
+        });
+      });
+      elements.showShiftDay.addEventListener("change", function () {
+        state.settings.showShiftDay = elements.showShiftDay.checked;
+        saveState();
+        renderCalendar();
+      });
+      document.querySelectorAll("[data-status]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          if (!state.selectedDate) {
+            showMessage(elements.recordMessage, "먼저 달력에서 날짜를 선택하세요.", "error");
+            return;
+          }
+          state.selectedStatus = button.dataset.status === state.selectedStatus && button.dataset.status !== "default"
+            ? "default"
+            : button.dataset.status;
+          updateStatusButtons();
+          saveSelectedRecord();
+        });
+      });
+      elements.saveRecord.addEventListener("click", saveSelectedRecord);
+      document.getElementById("previousMonth").addEventListener("click", function () { moveMonth(-1); });
+      document.getElementById("nextMonth").addEventListener("click", function () { moveMonth(1); });
+      document.getElementById("todayButton").addEventListener("click", function () {
+        const year = today.getFullYear() >= MIN_YEAR && today.getFullYear() <= MAX_YEAR ? today.getFullYear() : 2026;
+        state.viewMonth = new Date(year, year === today.getFullYear() ? today.getMonth() : 11, 1);
+        renderCalendar();
+        if (today.getFullYear() >= MIN_YEAR && today.getFullYear() <= MAX_YEAR) selectDate(todayKey);
+      });
+      document.getElementById("exportButton").addEventListener("click", exportData);
+      document.getElementById("importButton").addEventListener("click", function () { elements.importFile.click(); });
+      elements.importFile.addEventListener("change", function () {
+        if (elements.importFile.files && elements.importFile.files[0]) importData(elements.importFile.files[0]);
+      });
+
+      loadState();
+      syncSettingsForm();
+      renderCalendar();
+    }());
+  </script>
+</body>
+</html>
