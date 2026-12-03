@@ -107,6 +107,7 @@
       transition: background .15s, border-color .15s, transform .15s;
       white-space: nowrap;
     }
+    .button-label-mobile { display: none; }
     .button:hover { background: #2b323b; border-color: #505966; }
     .button:active { transform: translateY(1px); }
     .button.primary { border-color: #3182f680; background: #1762c8; }
@@ -416,23 +417,78 @@
       .matrix-date-cell { min-height: 28px; font-size: .58rem; }
       .matrix-shift { min-height: 26px; font-size: .6rem; }
     }
+
+    @media (max-width: 600px) {
+      .app { padding: 6px 6px 12px; }
+      header { flex-direction: row; align-items: center; gap: 6px; margin-bottom: 6px; }
+      .brand { min-width: 0; flex: 1 1 auto; }
+      header h1 { overflow: hidden; font-size: clamp(14px, 4.25vw, 16px); letter-spacing: -.05em; text-overflow: ellipsis; white-space: nowrap; }
+      header .subtitle { display: none; }
+      .toolbar { width: auto; flex: 0 0 auto; justify-content: flex-end; gap: 4px; }
+      .toolbar .button { min-height: 26px; padding: 4px 7px; font-size: 11px; line-height: 1.1; }
+      .button-label-full { display: none; }
+      .button-label-mobile { display: inline; }
+
+      .panel { padding: 7px; border-radius: 10px; margin-bottom: 6px; }
+      .settings-panel h2, .settings-panel .shift-times, .settings-panel .mapping-note { display: none; }
+      .settings-panel .settings-row { align-items: center; flex-direction: row; gap: 4px; }
+      .settings-panel .team-picker { display: grid; flex: 1 1 auto; min-width: 0; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
+      .settings-panel .team-button { min-width: 0; min-height: 28px; padding: 3px 1px; border-radius: 6px; font-size: 11px; }
+      .settings-panel .detail-toggle { flex: 0 0 16px; gap: 0; }
+      .settings-panel .detail-toggle span { display: none; }
+      .settings-panel .detail-toggle input { width: 16px; height: 16px; margin: 0; }
+      .settings-panel .message:empty { display: none; }
+
+      .calendar-panel { padding: 7px; }
+      .calendar-top { align-items: center; flex-direction: row; gap: 6px; margin-bottom: 5px; }
+      .calendar-top h2 { font-size: 14px; white-space: nowrap; }
+      .month-nav { width: auto; gap: 3px; }
+      .month-nav .button { min-width: 26px; min-height: 26px; padding: 3px 5px; font-size: 11px; line-height: 1; }
+      .month-nav .button:first-child, .month-nav .button:last-child { flex: 0 0 26px; }
+      .summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; margin-bottom: 5px; }
+      .summary-card { display: flex; min-height: 0; align-items: center; justify-content: space-between; gap: 4px; padding: 4px 6px; border-radius: 7px; }
+      .summary-label { font-size: 9px; line-height: 1.1; }
+      .summary-value { margin: 0; font-size: 11px; line-height: 1.1; white-space: nowrap; }
+      .summary-scope, .footer-note { display: none; }
+      .calendar-scroll { overflow: visible; }
+      .calendar-grid { min-width: 0; }
+      .weekday { padding: 2px 0; font-size: 10px; }
+      .day-cell { min-height: 52px; padding: 3px 2px; }
+      .day-cell.dense-footer { min-height: 52px; }
+      .day-number { font-size: 10px; }
+      .day-shift-content .badge { min-height: 0; padding: 0 2px; font-size: clamp(10px, 2.7vw, 12px); line-height: 1.1; }
+      .day-shift-content .badge.detailed { padding: 0 2px; font-size: 10px; }
+      .day-shift-content .badge.off { min-height: 16px; padding: 1px 3px; font-size: 9px; line-height: 1; }
+      .day-cell-footer { position: absolute; right: 2px; bottom: 2px; left: 2px; width: auto; flex-direction: row; align-items: center; gap: 2px; }
+      .holiday-overtime-tag { flex: 0 1 auto; max-width: 32%; overflow: hidden; padding: 0 2px; font-size: 7px; line-height: 1.2; text-overflow: ellipsis; }
+      .holiday-name { flex: 0 1 auto; min-width: 0; max-width: 32%; font-size: 8px; line-height: 1; }
+      .cell-note { flex: 1 1 auto; min-width: 0; font-size: 11px; line-height: 1; }
+    }
+
+    @media (max-width: 380px) {
+      .app { padding-right: 5px; padding-left: 5px; }
+      header h1 { font-size: 14px; }
+      .toolbar { gap: 2px; }
+      .toolbar .button { padding-right: 2px; padding-left: 2px; }
+      .settings-panel .team-button { font-size: 10px; }
+    }
   </style>
 </head>
 <body>
   <main class="app">
     <header>
-      <div>
+      <div class="brand">
         <h1>LG Display 5조 3교대 달력.by JJT</h1>
         <p class="subtitle">오전 07:00~15:00 | 오후 15:00~23:00 | 야간 23:00~07:00</p>
       </div>
       <div class="toolbar" aria-label="데이터 백업">
-        <button class="button" id="exportButton" type="button">JSON 내보내기</button>
-        <button class="button" id="importButton" type="button">JSON 불러오기</button>
+        <button class="button" id="exportButton" type="button" aria-label="JSON 내보내기"><span class="button-label-full">JSON 내보내기</span><span class="button-label-mobile" aria-hidden="true">백업</span></button>
+        <button class="button" id="importButton" type="button" aria-label="JSON 불러오기"><span class="button-label-full">JSON 불러오기</span><span class="button-label-mobile" aria-hidden="true">복원</span></button>
         <input class="visually-hidden" id="importFile" type="file" accept="application/json,.json">
       </div>
     </header>
 
-    <section class="panel" aria-labelledby="settingsTitle">
+    <section class="panel settings-panel" aria-labelledby="settingsTitle">
       <h2 id="settingsTitle">내 근무조 선택</h2>
       <div class="settings-row">
         <div class="team-picker" role="group" aria-label="내 근무조">
@@ -443,9 +499,9 @@
           <button class="button team-button" type="button" data-team="E" aria-pressed="false">E조</button>
           <button class="button team-button" type="button" data-view="all" aria-pressed="false">전체</button>
         </div>
-        <label class="detail-toggle" for="showShiftDay">
+        <label class="detail-toggle" for="showShiftDay" aria-label="근무 차수 표시">
           <input id="showShiftDay" type="checkbox">
-          근무 차수 표시 (예: 오전1, 야간2)
+          <span>근무 차수 표시 (예: 오전1, 야간2)</span>
         </label>
       </div>
       <p class="shift-times">교대 시간: 오전 07:00~15:00 | 오후 15:00~23:00 | 야간 23:00~07:00</p>
@@ -457,9 +513,9 @@
       <div class="calendar-top">
         <h2 id="monthTitle"></h2>
         <div class="month-nav">
-          <button class="button" id="previousMonth" type="button" aria-label="이전 달">‹ 이전달</button>
-          <button class="button primary" id="todayButton" type="button">오늘로 이동</button>
-          <button class="button" id="nextMonth" type="button" aria-label="다음 달">다음달 ›</button>
+          <button class="button" id="previousMonth" type="button" aria-label="이전 달"><span class="button-label-full">‹ 이전달</span><span class="button-label-mobile" aria-hidden="true">‹</span></button>
+          <button class="button primary" id="todayButton" type="button" aria-label="오늘로 이동"><span class="button-label-full">오늘로 이동</span><span class="button-label-mobile" aria-hidden="true">오늘</span></button>
+          <button class="button" id="nextMonth" type="button" aria-label="다음 달"><span class="button-label-full">다음달 ›</span><span class="button-label-mobile" aria-hidden="true">›</span></button>
         </div>
       </div>
       <div class="summary" aria-label="이번 달 근무 요약">
